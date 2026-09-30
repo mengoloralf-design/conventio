@@ -1,0 +1,53 @@
+{# templates/bundles/SchebTwoFactorBundle/Form/form.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Vérification à deux facteurs{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-sm-8 col-md-5 col-lg-4">
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+
+                    <h1 class="h4 mb-4 text-center fw-bold">Vérification à deux facteurs</h1>
+
+                    {% if error %}
+                        <div class="alert alert-danger py-2 small">
+                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                        </div>
+                    {% endif %}
+
+                    <p class="text-center mb-4">
+                        Entrez le code généré par votre application d'authentification.
+                    </p>
+
+                    <form method="post" action="{{ path('2fa_login_check') }}">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="code">Code de vérification</label>
+                            <input type="text"
+                                   name="_auth_code"
+                                   id="code"
+                                   class="form-control text-center"
+                                   autocomplete="one-time-code"
+                                   required
+                                   autofocus
+                                   placeholder="123456">
+                        </div>
+
+                        <input type="hidden" name="_csrf_token"
+                               value="{{ csrf_token('authenticate') }}">
+
+                        <div class="d-grid">
+                            <button class="btn btn-primary" type="submit">Vérifier</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

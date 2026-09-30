@@ -16,6 +16,45 @@
     </div>
 
     <div class="row g-4">
+        {% if app.user.isGoogleAuthenticatorEnabled %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">Double authentification</div>
+                <div class="card-body">
+                    <p class="card-text text-muted">
+                        La double authentification est <strong>activée</strong> sur votre compte.
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('app_enable2fa') }}" class="btn btn-outline-warning btn-sm">
+                            Régénérer le code
+                        </a>
+                        <form method="post" action="{{ path('app_disable2fa') }}" onsubmit="return confirm('Êtes-vous sûr de vouloir désactiver la double authentification ?');">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token('disable_2fa') }}">
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                Désactiver le 2FA
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header">Double authentification</div>
+                <div class="card-body">
+                    <p class="card-text text-muted">
+                        La double authentification n'est pas activée sur votre compte.
+                    </p>
+                    <div class="d-grid">
+                        <a href="{{ path('app_enable2fa') }}" class="btn btn-primary btn-sm">
+                            Activer la double authentification
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         <div class="col-md-6">
             <div class="card h-100">

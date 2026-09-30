@@ -5,7 +5,7 @@ scheb_two_factor:
         - Symfony\Component\Security\Http\Authenticator\Token\PostAuthenticationToken
     google:
         enabled: true
-        server_name: 2fa       # Server name used in QR code
-        issuer: 2fa            # Issuer name used in QR code
-        digits: 6                      # Number of digits in authentication code
-        leeway: 15                      # Acceptable time drift in seconds, must be less or equal than 30 seconds
+        server_name: SymApp       # Server name used in QR code
+        issuer: SymApp            # Issuer name used in QR code
+        digits: 6                 # Number of digits in authentication code
+        leeway: 15                # Acceptable time drift in seconds, must be less or equal than 30 seconds

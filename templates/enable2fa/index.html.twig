@@ -1,20 +1,133 @@
+{# templates/enable2fa/index.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello Enable2faController!{% endblock %}
+{% block title %}Activer la double authentification{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h2 class="h4 mb-0">Double authentification (2FA)</h2>
+                </div>
+                <div class="card-body">
+                    
+                    {% if app.user.isGoogleAuthenticatorEnabled %}
+                        <div class="alert alert-success">
+                            La double authentification est déjà activée sur votre compte !
+                        </div>
+                    {% endif %}
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+                    <p class="lead mb-4">
+                        Configurez l'authentification à deux facteurs pour sécuriser votre compte.
+                    </p>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/home/mengolo.ralf/Documents/test/symfony-template-user-base-security-main/src/Controller/Enable2faController.php</code></li>
-        <li>Your template at <code>/home/mengolo.ralf/Documents/test/symfony-template-user-base-security-main/templates/enable2fa/index.html.twig</code></li>
-    </ul>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Scanner le QR Code</h4>
+                            <p class="text-muted small">
+                                Utilisez votre application d'authentification préférée (Google Authenticator, Authy, Microsoft Authenticator, etc.)
+                                pour scanner ce code QR.
+                            </p>
+                            
+                            {# QR code généré avec endroid/qr-code-bundle #}
+                            <div class="text-center my-4">
+                                <img 
+                                    src="{{ qr_code_data_uri(otpAuthUri, 'default', {'size': 200, 'margin': 10}) }}" 
+                                    alt="QR Code 2FA"
+                                    class="rounded border"
+                                />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Code secret manuel</h4>
+                            <p class="text-muted small">
+                                Si vous ne pouvez pas scanner le QR code, entrez manuellement ce code dans votre application.
+                            </p>
+                            <div class="input-group mb-3">
+                                <input 
+                                    type="text" 
+                                    class="form-control font-monospace" 
+                                    value="{{ secret }}" 
+                                    readonly
+                                    id="secretCode"
+                                >
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard()">
+                                    Copier
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-4">
+                        <h5 class="alert-heading">Instructions</h5>
+                        <ol class="mb-0">
+                            <li>Installez une application d'authentification sur votre téléphone</li>
+                            <li>Scannez le QR code ou entrez le code secret manuellement</li>
+                            <li>Un code à 6 chiffres sera généré toutes les 30 secondes</li>
+                            <li>Entrez ce code ci-dessous pour valider la configuration</li>
+                        </ol>
+                    </div>
+
+                    {# Formulaire de validation du code #}
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h4 class="h5 mb-0">Valider la configuration</h4>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{{ path('app_enable2fa_verify') }}">
+                                <div class="mb-3">
+                                    <label class="form-label" for="code">
+                                        Code à 6 chiffres généré par votre application
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        class="form-control text-center" 
+                                        id="code"
+                                        name="code"
+                                        autocomplete="one-time-code"
+                                        required
+                                        autofocus
+                                        placeholder="123456"
+                                        pattern="[0-9]{6}"
+                                        maxlength="6"
+                                    >
+                                </div>
+                                
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('verify_2fa') }}">
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        Valider et activer le 2FA
+                                    </button>
+                                    <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                                        Annuler
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning mt-4">
+                        <strong>Important :</strong> Conservez ce code secret dans un endroit sûr. 
+                        Vous en aurez besoin si vous changez de téléphone ou désinstallez votre application d'authentification.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+function copyToClipboard() {
+    const copyText = document.getElementById('secretCode');
+    copyText.select();
+    document.execCommand('copy');
+    const btn = copyText.nextElementSibling;
+    const originalText = btn.textContent;
+    btn.textContent = 'Copié !';
+    setTimeout(() => { btn.textContent = originalText; }, 2000);
+}
+</script>
 {% endblock %}
