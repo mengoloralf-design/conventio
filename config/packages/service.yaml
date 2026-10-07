@@ -1,0 +1,4 @@
+# config/services.yaml
+parameters:
+    youtrust.api_url: 'https://api-sandbox.yousign.app/v3'
+    youtrust.api_key: 'HIdK3sJ4Qoy6N1HA1jx4kFSvS2RB1Bog)'

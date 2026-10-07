@@ -1,0 +1,14 @@
+# YouTrust (ex-YouSign) Configuration
+# Fichier dédié pour une meilleure organisation
+
+services:
+    # Configuration du service YouTrust
+    App\Service\YouTrustService:
+        arguments:
+            $yousignApiUrl: '%env(YOUTRUST_API_BASE_URL)%'
+            $yousignApiKey: '%env(YOUTRUST_API_KEY)%'
+
+    # Écouteur de login (déjà existant)
+    App\EventListener\LoginSuccessListener:
+        tags:
+            - { name: 'kernel.event_listener', event: 'security.login_success', method: 'onLoginSuccess', priority: 100 }
