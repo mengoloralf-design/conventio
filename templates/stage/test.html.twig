@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="container my-5" style="max-width: 800px;">
+        <h2 class="mb-4">⚡ Testeur de Signature YouTrust</h2>
+
+        {# Affichage des erreurs #}
+        {% if error is defined %}
+            <div class="alert alert-danger shadow-sm">
+                <strong>❌ Erreur :</strong> {{ error }}
+            </div>
+        {% endif %}
+
+        {# Affichage du résultat si succès #}
+        {% if success is defined %}
+            <div class="alert alert-success shadow-sm mb-4">
+                <h4>✅ Procédure lancée avec succès !</h4>
+                <p><strong>ID Demande :</strong> <code>{{ result.id }}</code></p>
+                <p><strong>Statut :</strong> <span class="badge bg-primary">{{ result.status }}</span></p>
+
+                {% if result.signers[0].signature_link is defined and result.signers[0].signature_link %}
+                    <hr>
+                    <a href="{{ result.signers[0].signature_link }}" target="_blank" class="btn btn-success fw-bold">
+                        ✍️ Signer directement (Signataire 1)
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {# Formulaire de test #}
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form action="{{ path('app_sign_convention') }}" method="POST">
+
+                    <h5 class="text-primary mb-3">1. Informations générales</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nom du document</label>
+                            <input type="text" name="name" class="form-control" value="Convention - Jean Dupont" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Établissement / Organisme</label>
+                            <input type="text" name="custom_name" class="form-control" value="Lycée Gabriel Fauré" required>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="text-primary mb-3">2. Signataire 1 (Étudiant / Stagiaire)</h5>
+                    <div class="row mb-3">
+                        <div class="col-md-3">
+                            <input type="text" name="signer1_firstname" class="form-control" placeholder="Prénom" value="Etienne" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="signer1_lastname" class="form-control" placeholder="Nom" value="Buffet" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="email" name="signer1_email" class="form-control" placeholder="Email" value="conventio-test-01@lycee-faure.fr" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="signer1_phone" class="form-control" placeholder="Téléphone" value="+33667039601" required>
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary mb-3">3. Signataire 2 (Entreprise / Tuteur)</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <input type="text" name="signer2_firstname" class="form-control" placeholder="Prénom" value="Marie" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="signer2_lastname" class="form-control" placeholder="Nom" value="Curie" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="email" name="signer2_email" class="form-control" placeholder="Email" value="conventio-test-02@lycee-faure.fr" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" name="signer2_phone" class="form-control" placeholder="Téléphone" value="+33667039602" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 btn-lg shadow-sm">
+                        🚀 Lancer la procédure de signature
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
