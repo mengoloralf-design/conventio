@@ -235,4 +235,19 @@ class YouTrustService
         // 4. Activation
         return $this->activateSignatureRequest($requestId);
     }
+
+    public function listeSignatureRequests(): array
+    {
+        $response = $this->client->request('GET', $this->baseUrl . '/signature_requests', [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Accept' => 'application/json',
+            ],
+        ]);
+
+        $data = $response->toArray();
+
+        // Si la liste est encapsulée dans 'items' ou 'data'
+        return $data['items'] ?? $data['data'] ?? $data;
+    }
 }
