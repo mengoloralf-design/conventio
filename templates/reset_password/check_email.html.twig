@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Password Reset Email Sent{% endblock %}
+
+{% block body %}
+    <p>
+        Si un compte correspondant à votre adresse e-mail existe déjà, un e-mail contenant un lien vous permettant de réinitialiser votre mot de passe vient de vous être envoyé.
+
+        Ce lien expirera dans délai à préciser. {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+    </p>
+    <p>Si vous ne recevez pas d'e-mail, veuillez vérifier votre dossier spams ou <a href="{{ path('app_forgot_password_request') }}">Réessayer</a>.</p>
+{% endblock %}
