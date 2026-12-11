@@ -19,6 +19,15 @@ services:
       # - ./docker/db/data:/var/lib/postgresql/data:rw
 ###< doctrine/doctrine-bundle ###
 
+###> gotenberg (conversion DOCX -> PDF) ###
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    ports:
+      - "3000:3000"
+    environment:
+      GOTENBERG_API_TIMEOUT: 30s
+###< gotenberg ###
+
 volumes:
 ###> doctrine/doctrine-bundle ###
   database_data:

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <title>Facture {{ invoice_number }}</title>
+    <link rel="stylesheet" href="{{ gotenberg_asset('css/invoice.css') }}" />
+</head>
+<body>
+<header>
+    <div class="company">
+        <img src="{{ gotenberg_asset('img/logo.png') }}" alt="Logo" class="logo" />
+        <h1>Ma Societe SAS</h1>
+        <p>123 avenue des Developpeurs<br>69000 Lyon</p>
+    </div>
+    <div class="invoice-info">
+        <h2>FACTURE</h2>
+        <p><strong>N&#xB0; :</strong> {{ invoice_number }}</p>
+        <p><strong>Date :</strong> {{ invoice_date|date('d/m/Y') }}</p>
+    </div>
+</header>
+
+<section class="customer">
+    <h3>Facturer a :</h3>
+    <p>
+        <strong>{{ customer.name }}</strong><br>
+        {{ customer.address }}<br>
+        {{ customer.email }}
+    </p>
+</section>
+
+<table>
+    <thead>
+    <tr>
+        <th>Description</th>
+        <th>Quantite</th>
+        <th>Prix unitaire HT</th>
+        <th>Total HT</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% set total_ht = 0 %}
+    {% for item in items %}
+        {% set line_total = item.qty * item.unit_price %}
+        {% set total_ht = total_ht + line_total %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.qty }}</td>
+            <td>{{ item.unit_price|number_format(2, ',', ' ') }} EUR</td>
+            <td>{{ line_total|number_format(2, ',', ' ') }} EUR</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+    {% set tva = total_ht * 0.20 %}
+    {% set total_ttc = total_ht + tva %}
+    <tr>
+        <td colspan="3">Total HT</td>
+        <td>{{ total_ht|number_format(2, ',', ' ') }} EUR</td>
+    </tr>
+    <tr>
+        <td colspan="3">TVA (20%)</td>
+        <td>{{ tva|number_format(2, ',', ' ') }} EUR</td>
+    </tr>
+    <tr class="total">
+        <td colspan="3"><strong>Total TTC</strong></td>
+        <td><strong>{{ total_ttc|number_format(2, ',', ' ') }} EUR</strong></td>
+    </tr>
+    </tfoot>
+</table>
+
+<footer>
+    <p>Ma Societe SAS - SIRET : 123 456 789 00001 - TVA : FR12345678900</p>
+</footer>
+</body>
+</html>
