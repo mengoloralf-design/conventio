@@ -4,7 +4,7 @@ namespace App\Controller;
 
 use App\Form\PdfConvertType;
 use Sensiolabs\GotenbergBundle\GotenbergPdfInterface;
-use Sensiolabs\GotenbergBundle\Processor\InMemoryProcessor;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -23,6 +23,11 @@ class PdfController extends AbstractController
         'jpg', 'jpeg', 'png', 'bmp', 'gif',
         'html', 'htm', 'epub',
     ];
+
+    public function __construct(
+        #[Autowire(param: 'kernel.project_dir')]
+        private readonly string $projectDir,
+    ) {}
 
     #[Route('/pdfconvertion', name: 'file_convertor')]
     public function convert(Request $request, GotenbergPdfInterface $gotenberg): Response
@@ -43,17 +48,21 @@ class PdfController extends AbstractController
 
             // Gotenberg détecte le format d'entrée via l'extension du fichier :
             // on conserve le nom d'origine dans un fichier temporaire.
-            $tempPath = '%kernel.project_dir%/var/'.uniqid('gotenberg_').'-'.$file->getClientOriginalName();
-            $file->move(dirname($tempPath), basename($tempPath));
+            // Le chemin est absolu : le bundle ne résout que les chemins relatifs
+            // par rapport à ses dossiers d'assets, pas %kernel.project_dir%.
+            $safeName = basename($file->getClientOriginalName());
+            $tempDir = $this->projectDir.'/var';
+            $tempPath = $tempDir.'/'.uniqid('gotenberg_').'-'.$safeName;
+            $file->move($tempDir, basename($tempPath));
 
-            $pdfContent = null;
-            $pdfName = 'document.pdf';
-
-            return $gotenberg->office()
-                ->files('%kernel.project_dir%/var/'.uniqid('gotenberg_').'-'.$file->getClientOriginalName())
-                ->generate()
-                ->stream();
-
+            try {
+                return $gotenberg->office()
+                    ->files($tempPath)
+                    ->generate()
+                    ->stream();
+            } finally {
+                @unlink($tempPath);
+            }
         }
 
         return $this->render('pdf/convert.html.twig', [
