@@ -2,3 +2,6 @@
 parameters:
     youtrust.api_url: 'https://api-sandbox.yousign.app/v3'
     youtrust.api_key: 'HIdK3sJ4Qoy6N1HA1jx4kFSvS2RB1Bog)'
+    # URL de Gotenberg : surchargée par la variable d'environnement GOTENBERG_BASE_URL si définie
+    gotenberg.base_url: '%env(default:gotenberg.default_base_url:GOTENBERG_BASE_URL)%'
+    gotenberg.default_base_url: 'http://localhost:3000'
